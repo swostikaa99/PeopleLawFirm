@@ -56,7 +56,9 @@ const Contact = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -86,8 +88,9 @@ const Contact = () => {
               Get in Touch
             </h1>
             <p className="text-lg text-primary-foreground/90 leading-relaxed">
-              Ready to discuss your legal needs? Contact us for a free consultation 
-              and let our experienced team guide you through your legal journey.
+              Ready to discuss your legal needs? Contact us for a free
+              consultation and let our experienced team guide you through your
+              legal journey.
             </p>
           </div>
         </div>
@@ -114,7 +117,9 @@ const Contact = () => {
                         <info.icon className="h-5 w-5 text-accent" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-foreground mb-1">{info.title}</h3>
+                        <h3 className="font-semibold text-foreground mb-1">
+                          {info.title}
+                        </h3>
                         <p className="text-muted-foreground text-sm whitespace-pre-line">
                           {info.content}
                         </p>
@@ -128,7 +133,9 @@ const Contact = () => {
               <div className="bg-secondary rounded-lg h-64 flex items-center justify-center">
                 <div className="text-center">
                   <MapPin className="h-12 w-12 text-accent mx-auto mb-2" />
-                  <p className="text-muted-foreground text-sm">Map Integration</p>
+                  <p className="text-muted-foreground text-sm">
+                    Map Integration
+                  </p>
                 </div>
               </div>
             </div>
@@ -140,7 +147,8 @@ const Contact = () => {
                   Free Consultation Request
                 </h2>
                 <p className="text-muted-foreground mb-8">
-                  Fill out the form below and we'll get back to you within 24 hours.
+                  Fill out the form below and we'll get back to you within 24
+                  hours.
                 </p>
 
                 {isSubmitted ? (
@@ -150,10 +158,13 @@ const Contact = () => {
                       Thank You!
                     </h3>
                     <p className="text-muted-foreground mb-6">
-                      Your message has been received. One of our attorneys will contact 
-                      you within 24 hours.
+                      Your message has been received. One of our attorneys will
+                      contact you within 24 hours.
                     </p>
-                    <Button variant="outline" onClick={() => setIsSubmitted(false)}>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsSubmitted(false)}
+                    >
                       Send Another Message
                     </Button>
                   </div>
@@ -231,8 +242,9 @@ const Contact = () => {
                     </div>
 
                     <p className="text-xs text-muted-foreground">
-                      * Required fields. By submitting this form, you agree to our Privacy 
-                      Policy. All information is kept strictly confidential.
+                      * Required fields. By submitting this form, you agree to
+                      our Privacy Policy. All information is kept strictly
+                      confidential.
                     </p>
 
                     <Button
@@ -271,10 +283,10 @@ const Contact = () => {
                 For urgent matters, call our 24/7 emergency line.
               </p>
             </div>
-            <a href="tel:+1234567899">
+            <a href="tel:+977-9876423199">
               <Button variant="gold" size="lg">
                 <Phone className="mr-2 h-4 w-4" />
-                (123) 456-7899
+                (977) 98764-23199
               </Button>
             </a>
           </div>

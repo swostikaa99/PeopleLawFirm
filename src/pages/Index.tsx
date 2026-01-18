@@ -1,14 +1,39 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/layout/Layout";
-import { Scale, Users, BookOpen, Shield, Award, ArrowRight, Quote } from "lucide-react";
+import {
+  Scale,
+  Users,
+  BookOpen,
+  Shield,
+  Award,
+  ArrowRight,
+  Quote,
+} from "lucide-react";
 import heroBg from "@/assets/hero-bg.jpg";
+import { useEffect, useState, useRef } from "react";
 
 const practiceAreas = [
-  { icon: Scale, title: "Corporate Law", description: "Expert guidance for businesses of all sizes" },
-  { icon: Shield, title: "Criminal Defense", description: "Protecting your rights with fierce advocacy" },
-  { icon: Users, title: "Family Law", description: "Compassionate support through life transitions" },
-  { icon: BookOpen, title: "Civil Litigation", description: "Strategic solutions for complex disputes" },
+  {
+    icon: Scale,
+    title: "Corporate Law",
+    description: "Expert guidance for businesses of all sizes",
+  },
+  {
+    icon: Shield,
+    title: "Criminal Defense",
+    description: "Protecting your rights with fierce advocacy",
+  },
+  {
+    icon: Users,
+    title: "Family Law",
+    description: "Compassionate support through life transitions",
+  },
+  {
+    icon: BookOpen,
+    title: "Civil Litigation",
+    description: "Strategic solutions for complex disputes",
+  },
 ];
 
 const stats = [
@@ -20,34 +45,118 @@ const stats = [
 
 const testimonials = [
   {
-    quote: "The team at Peoples Law Firm provided exceptional representation. Their dedication and expertise made all the difference in my case.",
+    quote:
+      "The team at Peoples Law Firm provided exceptional representation. Their dedication and expertise made all the difference in my case.",
     author: "Sarah Mitchell",
     role: "Corporate Client",
   },
   {
-    quote: "Professional, thorough, and genuinely caring. I couldn't have asked for better legal counsel during a difficult time.",
+    quote:
+      "Professional, thorough, and genuinely caring. I couldn't have asked for better legal counsel during a difficult time.",
     author: "James Richardson",
     role: "Family Law Client",
   },
   {
-    quote: "Their research center's insights were invaluable. They don't just practice law – they advance it.",
+    quote:
+      "Their research center's insights were invaluable. They don't just practice law – they advance it.",
     author: "Dr. Emily Chen",
     role: "Academic Partner",
   },
 ];
 
+const useCountUp = (
+  end: number,
+  duration: number = 2000,
+  shouldStart: boolean = false,
+) => {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!shouldStart) return;
+
+    let startTime: number;
+    let animationFrame: number;
+
+    const animate = (currentTime: number) => {
+      if (!startTime) startTime = currentTime;
+      const progress = Math.min((currentTime - startTime) / duration, 1);
+
+      setCount(Math.floor(progress * end));
+
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(animate);
+      }
+    };
+
+    animationFrame = requestAnimationFrame(animate);
+
+    return () => cancelAnimationFrame(animationFrame);
+  }, [end, duration, shouldStart]);
+
+  return count;
+};
+
+const StatCard = ({
+  value,
+  suffix,
+  label,
+  delay,
+  shouldStart,
+}: {
+  value: number;
+  suffix: string;
+  label: string;
+  delay: number;
+  shouldStart: boolean;
+}) => {
+  const count = useCountUp(value, 2000, shouldStart);
+
+  return (
+    <div
+      className="text-center animate-fade-in"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <p className="font-heading text-4xl md:text-5xl font-bold text-accent mb-2">
+        {count}
+        {suffix}
+      </p>
+      <p className="text-muted-foreground font-medium">{label}</p>
+    </div>
+  );
+};
+
 const Index = () => {
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const statsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !hasAnimated) {
+          setHasAnimated(true);
+        }
+      },
+      { threshold: 0.4 },
+    );
+
+    if (statsRef.current) {
+      observer.observe(statsRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [hasAnimated]);
+
   return (
     <Layout>
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center">
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${heroBg})` }}
         >
           <div className="absolute inset-0 bg-primary/80" />
         </div>
-        
+
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-3xl animate-fade-in">
             <p className="text-gold font-medium mb-4 tracking-wide uppercase text-sm">
@@ -57,8 +166,9 @@ const Index = () => {
               Justice Through Dedication, Results Through Expertise
             </h1>
             <p className="text-lg text-primary-foreground/90 mb-8 max-w-2xl leading-relaxed">
-              At Peoples Law Firm & Research Center, we combine decades of legal expertise 
-              with innovative research to deliver exceptional outcomes for our clients.
+              At Peoples Law Firm & Research Center, we combine decades of legal
+              expertise with innovative research to deliver exceptional outcomes
+              for our clients.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button variant="gold" size="xl" asChild>
@@ -76,21 +186,37 @@ const Index = () => {
       </section>
 
       {/* Stats Section */}
-      <section className="bg-secondary py-16">
+      <section className="bg-secondary py-16" ref={statsRef}>
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <div 
-                key={index} 
-                className="text-center animate-fade-in"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <p className="font-heading text-4xl md:text-5xl font-bold text-accent mb-2">
-                  {stat.value}
-                </p>
-                <p className="text-muted-foreground font-medium">{stat.label}</p>
-              </div>
-            ))}
+            <StatCard
+              value={25}
+              suffix="+"
+              label="Years of Experience"
+              delay={0}
+              shouldStart={hasAnimated}
+            />
+            <StatCard
+              value={5000}
+              suffix="+"
+              label="Cases Won"
+              delay={100}
+              shouldStart={hasAnimated}
+            />
+            <StatCard
+              value={98}
+              suffix="%"
+              label="Client Satisfaction"
+              delay={200}
+              shouldStart={hasAnimated}
+            />
+            <StatCard
+              value={50}
+              suffix="+"
+              label="Expert Attorneys"
+              delay={300}
+              shouldStart={hasAnimated}
+            />
           </div>
         </div>
       </section>
@@ -107,14 +233,16 @@ const Index = () => {
                 A Legacy of Excellence in Legal Practice
               </h2>
               <p className="text-muted-foreground mb-6 leading-relaxed">
-                Founded on the principles of integrity, diligence, and client-focused service, 
-                Peoples Law Firm & Research Center has been a cornerstone of legal excellence 
-                for over two decades. Our unique combination of practical legal expertise and 
-                academic research sets us apart in the legal landscape.
+                Founded on the principles of integrity, diligence, and
+                client-focused service, Peoples Law Firm & Research Center has
+                been a cornerstone of legal excellence for over two decades. Our
+                unique combination of practical legal expertise and academic
+                research sets us apart in the legal landscape.
               </p>
               <p className="text-muted-foreground mb-8 leading-relaxed">
-                We believe that every client deserves access to the highest quality legal 
-                representation, regardless of the complexity of their case.
+                We believe that every client deserves access to the highest
+                quality legal representation, regardless of the complexity of
+                their case.
               </p>
               <Button variant="outline" size="lg" asChild>
                 <Link to="/about">
@@ -127,14 +255,18 @@ const Index = () => {
               <div className="space-y-4">
                 <div className="bg-primary p-6 rounded-lg text-primary-foreground">
                   <Award className="h-10 w-10 text-gold mb-4" />
-                  <h3 className="font-heading text-xl font-semibold mb-2">Award Winning</h3>
+                  <h3 className="font-heading text-xl font-semibold mb-2">
+                    Award Winning
+                  </h3>
                   <p className="text-sm text-primary-foreground/80">
                     Recognized by leading legal organizations
                   </p>
                 </div>
                 <div className="bg-secondary p-6 rounded-lg">
                   <BookOpen className="h-10 w-10 text-accent mb-4" />
-                  <h3 className="font-heading text-xl font-semibold mb-2">Research Driven</h3>
+                  <h3 className="font-heading text-xl font-semibold mb-2">
+                    Research Driven
+                  </h3>
                   <p className="text-sm text-muted-foreground">
                     In-house research center for cutting-edge insights
                   </p>
@@ -143,14 +275,18 @@ const Index = () => {
               <div className="space-y-4 mt-8">
                 <div className="bg-secondary p-6 rounded-lg">
                   <Users className="h-10 w-10 text-accent mb-4" />
-                  <h3 className="font-heading text-xl font-semibold mb-2">Expert Team</h3>
+                  <h3 className="font-heading text-xl font-semibold mb-2">
+                    Expert Team
+                  </h3>
                   <p className="text-sm text-muted-foreground">
                     50+ seasoned attorneys and researchers
                   </p>
                 </div>
                 <div className="bg-gold/20 p-6 rounded-lg border border-gold/30">
                   <Shield className="h-10 w-10 text-accent mb-4" />
-                  <h3 className="font-heading text-xl font-semibold mb-2">Client First</h3>
+                  <h3 className="font-heading text-xl font-semibold mb-2">
+                    Client First
+                  </h3>
                   <p className="text-sm text-muted-foreground">
                     Your success is our top priority
                   </p>
@@ -172,8 +308,9 @@ const Index = () => {
               Our Practice Areas
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              We offer comprehensive legal services across multiple practice areas, 
-              providing expert guidance for both individuals and businesses.
+              We offer comprehensive legal services across multiple practice
+              areas, providing expert guidance for both individuals and
+              businesses.
             </p>
           </div>
 
@@ -189,7 +326,9 @@ const Index = () => {
                 <h3 className="font-heading text-xl font-semibold mb-2 group-hover:text-accent transition-colors">
                   {area.title}
                 </h3>
-                <p className="text-muted-foreground text-sm">{area.description}</p>
+                <p className="text-muted-foreground text-sm">
+                  {area.description}
+                </p>
               </Link>
             ))}
           </div>
@@ -229,8 +368,12 @@ const Index = () => {
                   "{testimonial.quote}"
                 </p>
                 <div>
-                  <p className="font-semibold text-primary-foreground">{testimonial.author}</p>
-                  <p className="text-sm text-primary-foreground/70">{testimonial.role}</p>
+                  <p className="font-semibold text-primary-foreground">
+                    {testimonial.author}
+                  </p>
+                  <p className="text-sm text-primary-foreground/70">
+                    {testimonial.role}
+                  </p>
                 </div>
               </div>
             ))}
@@ -246,8 +389,8 @@ const Index = () => {
               Ready to Discuss Your Case?
             </h2>
             <p className="text-muted-foreground mb-8 text-lg">
-              Schedule a free consultation with our experienced attorneys and take the 
-              first step towards resolving your legal matters.
+              Schedule a free consultation with our experienced attorneys and
+              take the first step towards resolving your legal matters.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button variant="gold" size="xl" asChild>
