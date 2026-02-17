@@ -1,7 +1,9 @@
+import { useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Layout from "@/components/layout/Layout";
-import { BookOpen, FileText, Users, Award, Download, ArrowRight, Calendar } from "lucide-react";
+import { BookOpen, FileText, Users, Award, Download, ArrowRight, Calendar, Search } from "lucide-react";
+import { motion, useScroll, useTransform, useInView, animate } from "framer-motion";
 
 const publications = [
   {
@@ -64,108 +66,207 @@ const researchAreas = [
   },
 ];
 
+// Counter Component
+const StatCard = ({ stat, index }: { stat: any, index: number }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { amount: 0.5, once: true });
+  const countRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (isInView && countRef.current) {
+      const numericValue = parseInt(stat.number.replace(/\D/g, ""));
+      const suffix = stat.number.replace(/\d/g, "");
+      
+      const controls = animate(0, numericValue, {
+        duration: 2,
+        ease: "easeOut",
+        onUpdate: (value) => {
+          if (countRef.current) {
+            countRef.current.textContent = Math.floor(value) + suffix;
+          }
+        },
+      });
+      return () => controls.stop();
+    }
+  }, [isInView, stat.number]);
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 20 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      transition={{ delay: index * 0.1, duration: 0.5 }}
+      className="text-center group"
+    >
+      <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-accent/10 flex items-center justify-center group-hover:scale-110 group-hover:bg-accent/20 transition-all duration-300">
+        <stat.icon className="w-6 h-6 text-accent" />
+      </div>
+      <p 
+        ref={countRef}
+        className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-2 group-hover:text-accent transition-colors duration-300"
+      >
+        0{stat.number.replace(/\d/g, "")}
+      </p>
+      <p className="text-muted-foreground font-medium">{stat.label}</p>
+    </motion.div>
+  );
+};
+
 const Research = () => {
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"]
+  });
+
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="bg-primary py-20">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl animate-fade-in">
-            <p className="text-gold font-medium mb-4 tracking-wide uppercase text-sm">
-              Research Center
-            </p>
-            <h1 className="font-heading text-4xl md:text-5xl font-bold text-primary-foreground mb-6">
-              Advancing Legal Knowledge
+      {/* Hero Section - Premium Redesign */}
+      <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0 z-0">
+          <div 
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: "url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=2028&auto=format&fit=crop')", // Library/Books
+            }}
+          />
+          <div className="absolute inset-0 bg-primary/90" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-primary/50 to-transparent" />
+        </div>
+
+        {/* Decorative Particles */}
+        <div className="absolute inset-0 z-0 opacity-20">
+          <div className="absolute top-20 left-20 w-72 h-72 bg-accent/30 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-20 right-20 w-96 h-96 bg-gold/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "2s" }} />
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-4xl mx-auto"
+          >
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-gold mb-8 hover:bg-white/20 transition-colors cursor-default"
+            >
+              <Search className="w-4 h-4" />
+              <span className="text-sm font-medium tracking-wide uppercase">Research Center</span>
+            </motion.div>
+
+            <h1 className="font-heading text-5xl md:text-6xl lg:text-7xl font-bold text-primary-foreground mb-8 leading-tight">
+              Advancing Legal{" "}
+              <span className="bg-gradient-to-r from-accent via-gold to-accent bg-clip-text text-transparent">
+                Knowledge
+              </span>
             </h1>
-            <p className="text-lg text-primary-foreground/90 leading-relaxed">
-              Our Research Center bridges the gap between legal practice and academic 
-              scholarship, producing cutting-edge research that informs our practice 
-              and contributes to the evolution of law.
+            <p className="text-xl text-primary-foreground/80 leading-relaxed max-w-2xl mx-auto mb-10">
+              Bridging the gap between legal practice and academic scholarship to 
+              shape the future of law and policy.
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="bg-secondary py-12">
-        <div className="container mx-auto px-4">
+      {/* Stats - Premium Redesign */}
+      <section className="bg-secondary relative py-16 overflow-hidden border-y border-border/50">
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5" />
+        <div className="container mx-auto px-4 relative z-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="text-center animate-fade-in">
-              <p className="font-heading text-4xl font-bold text-accent mb-2">150+</p>
-              <p className="text-muted-foreground">Publications</p>
-            </div>
-            <div className="text-center animate-fade-in" style={{ animationDelay: "100ms" }}>
-              <p className="font-heading text-4xl font-bold text-accent mb-2">50+</p>
-              <p className="text-muted-foreground">Research Partners</p>
-            </div>
-            <div className="text-center animate-fade-in" style={{ animationDelay: "200ms" }}>
-              <p className="font-heading text-4xl font-bold text-accent mb-2">30+</p>
-              <p className="text-muted-foreground">Case Studies</p>
-            </div>
-            <div className="text-center animate-fade-in" style={{ animationDelay: "300ms" }}>
-              <p className="font-heading text-4xl font-bold text-accent mb-2">20+</p>
-              <p className="text-muted-foreground">Years of Research</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Research Areas */}
-      <section className="py-20 bg-background">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <p className="text-gold font-medium mb-2 tracking-wide uppercase text-sm">
-              What We Do
-            </p>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Research Focus Areas
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {researchAreas.map((area, index) => (
-              <div
-                key={index}
-                className="bg-card border border-border p-6 rounded-lg hover:shadow-lg transition-all duration-300 animate-fade-in"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <area.icon className="h-10 w-10 text-accent mb-4" />
-                <h3 className="font-heading text-xl font-semibold mb-3">{area.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {area.description}
-                </p>
-              </div>
+            {[
+              { number: "150+", label: "Publications", icon: FileText },
+              { number: "50+", label: "Research Partners", icon: Users },
+              { number: "30+", label: "Case Studies", icon: BookOpen },
+              { number: "20+", label: "Years of Analysis", icon: Award },
+            ].map((stat, index) => (
+              <StatCard key={index} stat={stat} index={index} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* Recent Publications */}
-      <section className="py-20 bg-secondary">
+      {/* Research Areas - Premium Redesign */}
+      <section className="py-24 bg-background relative" ref={containerRef}>
         <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <p className="text-gold font-medium mb-2 tracking-wide uppercase text-sm">
-              Latest Research
+          <div className="max-w-3xl mx-auto text-center mb-16">
+            <p className="text-gold font-medium mb-3 tracking-[0.2em] uppercase text-sm">
+              What We Do
             </p>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Recent Publications
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-6">
+              Research Focus Areas
             </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Explore our latest research papers, policy analyses, and legal scholarship.
-            </p>
+            <div className="w-24 h-1 bg-accent mx-auto rounded-full" />
           </div>
 
-          <div className="space-y-6 max-w-4xl mx-auto">
-            {publications.map((pub, index) => (
-              <div
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {researchAreas.map((area, index) => (
+              <motion.div
                 key={index}
-                className="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-all duration-300 animate-fade-in"
-                style={{ animationDelay: `${index * 75}ms` }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.5 }}
+                className="group relative h-full"
               >
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                <div className="h-full bg-card border border-border/50 p-8 rounded-2xl hover:shadow-xl hover:shadow-accent/5 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center relative overflow-hidden">
+                  {/* Hover Gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  
+                  <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-accent group-hover:text-white transition-all duration-500 relative z-10">
+                    <area.icon className="h-7 w-7 text-accent group-hover:text-white transition-colors duration-500" />
+                  </div>
+                  
+                  <h3 className="font-heading text-xl font-bold mb-4 relative z-10 group-hover:text-accent transition-colors">
+                    {area.title}
+                  </h3>
+                  
+                  <p className="text-muted-foreground text-sm leading-relaxed relative z-10">
+                    {area.description}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Recent Publications - Premium Redesign */}
+      <section className="py-24 bg-secondary relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-background/50 to-transparent" />
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+            <div>
+              <p className="text-gold font-medium mb-3 tracking-[0.2em] uppercase text-sm">
+                Latest Insights
+              </p>
+              <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground">
+                Recent Publications
+              </h2>
+            </div>
+            
+          </div>
+
+          <div className="grid gap-6 max-w-7xl mx-auto">
+            {publications.map((pub, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.5 }}
+                className="group bg-card hover:bg-card/50 border border-border/50 rounded-xl p-6 md:p-8 hover:border-accent/30 hover:shadow-lg transition-all duration-300 relative overflow-hidden"
+              >
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-accent transform -translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className="text-xs font-medium px-3 py-1 bg-accent/20 text-accent rounded-full">
+                    <div className="flex flex-wrap items-center gap-3 mb-3">
+                      <span className="text-xs font-bold px-3 py-1 bg-accent/10 text-accent rounded-full border border-accent/20">
                         {pub.category}
                       </span>
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -173,25 +274,33 @@ const Research = () => {
                         {pub.date}
                       </span>
                     </div>
-                    <h3 className="font-heading text-xl font-semibold mb-2 hover:text-accent transition-colors cursor-pointer">
+                    
+                    <h3 className="font-heading text-xl md:text-2xl font-bold mb-2 group-hover:text-accent transition-colors cursor-pointer">
                       {pub.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground mb-2">By {pub.authors}</p>
-                    <p className="text-muted-foreground text-sm leading-relaxed">
+                    
+                    <p className="text-sm text-muted-foreground mb-3 font-medium">
+                      By <span className="text-foreground">{pub.authors}</span>
+                    </p>
+                    
+                    <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl">
                       {pub.abstract}
                     </p>
                   </div>
-                  <Button variant="outline" size="sm" className="shrink-0">
-                    <Download className="h-4 w-4 mr-2" />
-                    Download PDF
-                  </Button>
+                  
+                  <div className="shrink-0 flex items-center">
+                    <Button variant="ghost" size="sm" className="group/btn text-accent hover:text-accent hover:bg-accent/10">
+                      <Download className="h-4 w-4 mr-2 group-hover/btn:translate-y-1 transition-transform" />
+                      Download PDF
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
-          <div className="text-center mt-10">
-            <Button variant="default" size="lg">
+          <div className="text-center mt-10 md:hidden">
+            <Button variant="default" size="lg" className="w-full">
               View All Publications
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
@@ -199,29 +308,49 @@ const Research = () => {
         </div>
       </section>
 
-      {/* Collaboration CTA */}
-      <section className="py-20 bg-primary">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-heading text-3xl md:text-4xl font-bold text-primary-foreground mb-6">
+      {/* Collaboration CTA - Premium Redesign */}
+      <section className="relative py-24 overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0 z-0">
+          <div 
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: "url('https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop')", // Meeting/Collaboration
+              backgroundAttachment: "fixed"
+            }}
+          />
+          <div className="absolute inset-0 bg-primary/95" />
+          <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent" />
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-3xl mx-auto"
+          >
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-white mb-6">
               Partner With Our Research Center
             </h2>
-            <p className="text-primary-foreground/80 mb-8 text-lg">
+            <p className="text-white/80 mb-10 text-xl leading-relaxed">
               We welcome collaboration with academic institutions, policy organizations, 
               and legal professionals interested in advancing legal knowledge.
             </p>
+            
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="gold" size="lg" asChild>
+              <Button variant="gold" size="xl" asChild className="shadow-2xl hover:shadow-gold/50">
                 <Link to="/contact">
                   Discuss Partnership
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-              <Button variant="heroOutline" size="lg">
+              <Button variant="heroOutline" size="xl" className="backdrop-blur-sm">
                 Subscribe to Updates
               </Button>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
     </Layout>

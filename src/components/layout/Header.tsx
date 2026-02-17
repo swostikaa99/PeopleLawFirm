@@ -17,19 +17,19 @@ const Header = () => {
   const location = useLocation();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-sm border-b border-border">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-primary/90 backdrop-blur-md border-b border-white/10">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="p-2 bg-primary rounded-lg group-hover:bg-navy-dark transition-colors">
-              <Scale className="h-6 w-6 text-primary-foreground" />
+            <div className="p-2 bg-white/10 backdrop-blur-md rounded-lg group-hover:bg-accent/20 transition-colors border border-white/10">
+              <Scale className="h-6 w-6 text-gold" />
             </div>
             <div className="hidden sm:block">
-              <h1 className="font-heading text-lg font-semibold text-foreground leading-tight">
+              <h1 className="font-heading text-lg font-semibold text-white leading-tight">
                 Peoples Law Firm
               </h1>
-              <p className="text-xs text-muted-foreground">& Research Center</p>
+              <p className="text-xs text-white/60 tracking-wider">& Research Center</p>
             </div>
           </Link>
 
@@ -41,8 +41,8 @@ const Header = () => {
                 to={link.path}
                 className={`px-4 py-2 text-sm font-medium transition-colors rounded-md ${
                   location.pathname === link.path
-                    ? "text-accent bg-accent/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    ? "text-gold bg-white/10"
+                    : "text-white/70 hover:text-white hover:bg-white/10"
                 }`}
               >
                 {link.name}
@@ -59,7 +59,7 @@ const Header = () => {
 
           {/* Mobile Menu Button */}
           <button
-            className="lg:hidden p-2 text-foreground"
+            className="lg:hidden p-2 text-white"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
@@ -76,10 +76,10 @@ const Header = () => {
                   key={link.path}
                   to={link.path}
                   onClick={() => setIsOpen(false)}
-                  className={`px-4 py-3 text-sm font-medium transition-colors rounded-md ${
+                className={`px-4 py-3 text-sm font-medium transition-colors rounded-md ${
                     location.pathname === link.path
-                      ? "text-accent bg-accent/10"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                      ? "text-gold bg-white/10"
+                      : "text-white/70 hover:text-white hover:bg-white/10"
                   }`}
                 >
                   {link.name}
