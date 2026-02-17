@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import Layout from "@/components/layout/Layout";
 import { BookOpen, FileText, Users, Award, Download, ArrowRight, Calendar, Search } from "lucide-react";
 import { motion, useScroll, useTransform, useInView, animate } from "framer-motion";
+import { jsPDF } from "jspdf";
 
 const publications = [
   {
@@ -111,13 +112,94 @@ const StatCard = ({ stat, index }: { stat: any, index: number }) => {
     </motion.div>
   );
 };
-
 const Research = () => {
   const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
-  });
+
+  const handleDownloadPDF = (pub: any) => {
+    const doc = new jsPDF();
+    const margin = 20;
+    let yPos = 20;
+
+    // Logo/Header Background
+    doc.setFillColor(0, 31, 63); // Navy Blue (Primary)
+    doc.rect(0, 0, 210, 40, "F");
+
+    // Firm Name
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(22);
+    doc.text("Peoples Law Firm", margin, 20);
+
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    doc.text("& Research Center", margin, 28);
+
+    doc.setFontSize(10);
+    doc.setTextColor(212, 175, 55); // Metallic Gold
+    doc.text("EXCELLENCE IN LEGAL SCHOLARSHIP", margin, 35);
+
+    // Reset Y position for content
+    yPos = 55;
+
+    // Publication Category Tag
+    doc.setFillColor(240, 240, 240);
+    doc.roundedRect(margin, yPos - 5, 40, 8, 2, 2, "F");
+    doc.setTextColor(0, 31, 63);
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "bold");
+    doc.text(pub.category.toUpperCase(), margin + 5, yPos);
+
+    yPos += 15;
+
+    // Title
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    const titleLines = doc.splitTextToSize(pub.title, 170);
+    doc.text(titleLines, margin, yPos);
+    yPos += titleLines.length * 10;
+
+    // Authors & Date
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "italic");
+    doc.setTextColor(100, 100, 100);
+    doc.text(`By ${pub.authors}`, margin, yPos);
+    yPos += 7;
+    doc.text(`Published: ${pub.date}`, margin, yPos);
+    yPos += 15;
+
+    // Horizontal Line
+    doc.setDrawColor(200, 200, 200);
+    doc.line(margin, yPos, 190, yPos);
+    yPos += 15;
+
+    // Abstract Header
+    doc.setFontSize(13);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(0, 0, 0);
+    doc.text("ABSTRACT", margin, yPos);
+    yPos += 10;
+
+    // Abstract Content
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(60, 60, 60);
+    const abstractLines = doc.splitTextToSize(pub.abstract, 170);
+    doc.text(abstractLines, margin, yPos);
+    yPos += abstractLines.length * 7 + 20;
+
+    // Disclaimer/Footer
+    doc.setFontSize(9);
+    doc.setTextColor(150, 150, 150);
+    doc.setFont("helvetica", "italic");
+    const disclaimer = "This document is a summary provided by Peoples Law Firm & Research Center. For the full publication or legal consultation, please visit our website at www.peopleslawfirm.com or contact us directly.";
+    const footerLines = doc.splitTextToSize(disclaimer, 170);
+    doc.text(footerLines, margin, 270);
+
+    // Save PDF
+    const filename = `${pub.title.toLowerCase().replace(/\s+/g, "_")}.pdf`;
+    doc.save(filename);
+  };
 
   return (
     <Layout>
@@ -289,7 +371,12 @@ const Research = () => {
                   </div>
                   
                   <div className="shrink-0 flex items-center">
-                    <Button variant="ghost" size="sm" className="group/btn text-accent hover:text-accent hover:bg-accent/10">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="group/btn text-accent hover:text-accent hover:bg-accent/10"
+                      onClick={() => handleDownloadPDF(pub)}
+                    >
                       <Download className="h-4 w-4 mr-2 group-hover/btn:translate-y-1 transition-transform" />
                       Download PDF
                     </Button>
